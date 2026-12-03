@@ -121,6 +121,12 @@ venv.bak/
 # mkdocs documentation
 /site
 
+# ruff
+.ruff_cache/
+
+# uv (uv.lock IS committed)
+.uv_cache/
+
 # mypy
 .mypy_cache/
 .dmypy.json
