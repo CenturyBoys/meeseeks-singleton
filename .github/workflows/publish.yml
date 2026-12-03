@@ -1,0 +1,60 @@
+name: Publish to PyPI
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Sync (locked)
+        run: uv sync --locked --dev
+
+      - name: Lint + type check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy meeseeks/
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Build
+        run: uv build
+
+      - name: Smoke-test wheel
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import meeseeks; print(meeseeks.OnlyOne.__name__)"
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/meeseeks-singleton/
+    permissions:
+      id-token: write  # required for Trusted Publishing (OIDC)
+      contents: read
+    steps:
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1

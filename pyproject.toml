@@ -1,31 +1,78 @@
-[tool.poetry]
+[project]
 name = "meeseeks-singleton"
-version = "0.4.4"
-description = "A Singleton python project"
-authors = ["Ximit Gaia <im.ximit@gamil.com>"]
+version = "0.5.0"
+description = "A thread-safe, free-threading-ready singleton class decorator"
+authors = [{ name = "Marco Sievers de Almeida Ximit Gaia", email = "im.ximit@gmail.com" }]
+requires-python = ">=3.11,<4"
 readme = "README.md"
-packages = [
-    { include = "meeseeks"},
+license = "Apache-2.0"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
 ]
+dependencies = []
 
-[tool.poetry.dependencies]
-python = "^3.8"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^7.2.0"
-pytest-cov = "^4.0.0"
-mutatest = "^3.1.0"
-freezegun = "^1.2.2"
-pre-commit = "^3.5.0"
-black = "^23.11.0"
-pylint = "^3.0.2"
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
-
-[tool.poetry.urls]
+[project.urls]
 homepage = "https://github.com/CenturyBoys/meeseeks-singleton"
 documentation = "https://github.com/CenturyBoys/meeseeks-singleton/blob/main/README.md"
 repository = "https://github.com/CenturyBoys/meeseeks-singleton/tree/main"
 bugs = "https://github.com/CenturyBoys/meeseeks-singleton/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "freezegun>=1.2.2",
+    "ruff>=0.8.0,<0.9",
+    "mypy>=1.11",
+    "pre-commit>=3.5.0,<4",
+]
+
+[tool.uv]
+default-groups = "all"
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, UP pyupgrade, B bugbear,
+# SIM simplify, C4 comprehensions, ASYNC asyncio pitfalls, RUF ruff-specific
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "ASYNC", "RUF"]
+ignore = ["E501"]  # line length handled by the formatter
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B", "SIM", "ARG", "ASYNC"]
+"loadtest/*" = ["ASYNC", "SIM", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_ignores = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=meeseeks --cov-report=term-missing --cov-report=xml"
+
+[tool.coverage.run]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
+
+[tool.hatch.build.targets.sdist]
+include = ["meeseeks"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["meeseeks"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -35,3 +35,13 @@ def test_hash_generator_kwargs_not_equal():
     hash_1 = hash_generator(a=1, b=2)
     hash_2 = hash_generator(b=1, a=2)
     assert hash_2 != hash_1
+
+
+def test_hash_generator_single_kwarg_key_matters():
+    # Regression: the hash must account for the kwarg KEY, not only its value,
+    # otherwise f(a=1) and f(b=1) would collide into the same singleton.
+    assert hash_generator(a=1) != hash_generator(b=1)
+
+
+def test_hash_generator_positional_and_keyword_do_not_collide():
+    assert hash_generator(1) != hash_generator(a=1)

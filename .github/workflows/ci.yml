@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Sync (locked)
+        run: uv sync --locked --dev
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Mypy type check
+        run: uv run mypy meeseeks/
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "t" suffixes are the free-threaded / no-GIL builds (PEP 703) — the whole
+        # point of meeseeks being thread-safe. tests/test_concurrency.py asserts a
+        # single instance / single __init__ under real parallelism there.
+        # 3.13t is intentionally excluded: PyO3 (hence the hypothesis dev dep) does
+        # not support the free-threaded build below 3.14, so `uv sync` can't install
+        # the toolchain there. 3.14t is the officially supported FT build (PEP 779).
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.14t"]
+    permissions:
+      contents: read
+      id-token: write  # OIDC for Codecov upload without a token
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Sync (locked)
+        run: uv sync --locked --dev
+
+      - name: Tests + coverage
+        run: uv run pytest --cov-fail-under=85
+
+      - name: Upload coverage to Codecov
+        if: matrix.python-version == '3.12'
+        uses: codecov/codecov-action@v5
+        with:
+          use_oidc: true
+          files: ./coverage.xml
+          fail_ci_if_error: false
+
+  loadtest-smoke:
+    runs-on: ubuntu-latest
+    continue-on-error: true  # non-blocking sanity check, not a gate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Sync (locked)
+        run: uv sync --locked --dev
+
+      - name: Load smoke
+        run: uv run python loadtest/run.py smoke

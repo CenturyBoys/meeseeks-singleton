@@ -1,5 +1,3 @@
-from enum import Enum
-
 import pytest
 from freezegun import freeze_time
 
