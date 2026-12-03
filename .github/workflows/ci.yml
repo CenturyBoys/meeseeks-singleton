@@ -38,7 +38,10 @@ jobs:
         # "t" suffixes are the free-threaded / no-GIL builds (PEP 703) — the whole
         # point of meeseeks being thread-safe. tests/test_concurrency.py asserts a
         # single instance / single __init__ under real parallelism there.
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.13t", "3.14t"]
+        # 3.13t is intentionally excluded: PyO3 (hence the hypothesis dev dep) does
+        # not support the free-threaded build below 3.14, so `uv sync` can't install
+        # the toolchain there. 3.14t is the officially supported FT build (PEP 779).
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.14t"]
     permissions:
       contents: read
       id-token: write  # OIDC for Codecov upload without a token

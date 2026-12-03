@@ -23,7 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Build/tooling migrated to the stack's enterprise standard**: Poetry → **uv + hatchling**
   (PEP 621), black + pylint → **ruff** (lint + format), added **mypy** and **Hypothesis**.
 - Minimum Python raised to **3.11** (was 3.8); CI matrix covers 3.11–3.14 plus free-threaded
-  3.13t/3.14t, with an 85% coverage gate and PyPI Trusted Publishing (OIDC).
+  **3.14t**, with an 85% coverage gate and PyPI Trusted Publishing (OIDC). (3.13t is excluded —
+  PyO3/Hypothesis have no free-threaded support below 3.14.)
 - `__init__` type hints corrected to `bool | None` / `int | None`; the swapped
   `by_args_hash`/`ttl` docstrings were fixed.
 

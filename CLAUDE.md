@@ -47,8 +47,9 @@ uv run python loadtest/run.py throughput --threads 8
 ```
 
 CI (`.github/workflows/ci.yml`): a lint job (ruff + ruff-format + mypy) plus a test matrix on
-Python **3.11 / 3.12 / 3.13 / 3.14** and the **free-threaded builds 3.13t / 3.14t**, with an 85%
-coverage gate and Codecov upload via OIDC. Publishing (`.github/workflows/publish.yml`) fires on
+Python **3.11 / 3.12 / 3.13 / 3.14** and the **free-threaded build 3.14t**, with an 85%
+coverage gate and Codecov upload via OIDC. (3.13t is excluded: PyO3 — and thus the Hypothesis
+dev dependency — has no free-threaded support below 3.14, so the toolchain won't install there.) Publishing (`.github/workflows/publish.yml`) fires on
 `v*` tags and uses PyPI **Trusted Publishing (OIDC)** — no API token.
 
 ## Releasing
